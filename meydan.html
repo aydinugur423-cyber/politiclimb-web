@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="PolitiClimb — Meydan okuma / Challenge">
+<meta property="og:description" content="Aynı kulede beni geçebilir misin? · Same tower. Can you beat me?">
+<title>PolitiClimb — Meydan okuma / Challenge</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main>
+<!-- Meydan okuma linki (2027-01, KARARLAR): ?m=<surum>-<tohum>-<harita>-<zorluk>-<kat> (scripts/online/challenge_link.gd). Android'de
+     oyunu politiclimb://davet?m=... ile acar; oyun yoksa Play Store'a gider, Play linkinin referrer'i (meydan-<deger>)
+     meydan okumayi yeni kurulan oyuna tasir (PolitiAuth.java). Kisisel bilgi yok; sayfaya yalniz kat sayisi yazilir. -->
+<section id="tr">
+<h1>Sana meydan okundu!</h1>
+<p>Geçilecek kat: <b id="kat-tr">—</b></p>
+<p>Aynı kule, aynı basamaklar. Daha yükseğe çıkabilir misin?</p>
+<p><a class="dugme" id="ac-tr" href="#">Oyunda aç</a></p>
+<p>Oyun yüklü değilse <a class="magaza" href="#">Google Play'den indir</a>, sonra bu linke tekrar dokun.</p>
+</section>
+
+<section id="en">
+<h1>You've been challenged!</h1>
+<p>Floor to beat: <b id="kat-en">—</b></p>
+<p>Same tower, same steps. Can you climb higher?</p>
+<p><a class="dugme" id="ac-en" href="#">Open in game</a></p>
+<p>If you don't have the game, <a class="magaza" href="#">get it on Google Play</a>, then tap this link again.</p>
+</section>
+</main>
+<script>
+(function () {
+  var PAKET = "com.politiclimb.oyun";
+  var magaza = "https://play.google.com/store/apps/details?id=" + PAKET;
+  var m = new URLSearchParams(location.search).get("m") || "";
+  var p = /^([0-9]{1,3})-([0-9]{1,10})-([a-z]{2,16})-([a-z]{2,10})-([0-9]{1,4})$/.exec(m);
+  if (!p) m = "";
+  if (m !== "") magaza += "&referrer=meydan-" + m;
+  var sorgu = "davet?m=" + m;
+  // Android: Chrome intent linki; uygulama yoksa tarayici Play Store'a duser
+  var intent = "intent://" + sorgu + "#Intent;scheme=politiclimb;package=" + PAKET +
+    ";S.browser_fallback_url=" + encodeURIComponent(magaza) + ";end";
+  var android = /Android/i.test(navigator.userAgent);
+  var hedef = m === "" ? magaza : (android ? intent : "politiclimb://" + sorgu);
+  ["tr", "en"].forEach(function (d) {
+    document.getElementById("kat-" + d).textContent = p ? p[5] : "—";
+    document.getElementById("ac-" + d).href = hedef;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("a.magaza"), function (a) { a.href = magaza; });
+  if (m !== "" && android) location.href = intent;
+})();
+</script>
+</body>
+</html>

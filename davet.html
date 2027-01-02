@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PolitiClimb — Davet / Invite</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main>
+<!-- Davet linki (2026-12-16, KARARLAR): ?k=<6 haneli arkadas kodu>&t=<imzali anahtar, istege bagli>. Android'de oyunu politiclimb://davet?k=...&t=... ile acar
+     (addons/PolitiAuth intent-filter); oyun yoksa Play Store'a gider; Play linkinin referrer'i
+     (davet-<kod>-<anahtar>) kodu yeni kurulan oyuna tasir (PolitiAuth.java). Kod sayfada yalniz rakam olarak islenir. -->
+<section id="tr">
+<h1>PolitiClimb'e davet edildin!</h1>
+<p>Arkadaş kodu: <b id="kod-tr">——————</b></p>
+<p><a class="dugme" id="ac-tr" href="#">Oyunda aç</a></p>
+<p>Oyun yüklü değilse önce <a class="magaza" href="#">Google Play'den indir</a>, sonra bu linke tekrar dokun
+ya da oyunda <b>Sosyal → Arkadaşlar</b> bölümüne kodu yaz.</p>
+</section>
+
+<section id="en">
+<h1>You're invited to PolitiClimb!</h1>
+<p>Friend code: <b id="kod-en">——————</b></p>
+<p><a class="dugme" id="ac-en" href="#">Open in game</a></p>
+<p>If you don't have the game, <a class="magaza" href="#">get it on Google Play</a> first, then tap this link again
+or enter the code in <b>Social → Friends</b>.</p>
+</section>
+</main>
+<script>
+(function () {
+  var PAKET = "com.politiclimb.oyun";
+  var magaza = "https://play.google.com/store/apps/details?id=" + PAKET;
+  var q = new URLSearchParams(location.search);
+  var k = q.get("k") || "", t = q.get("t") || "";
+  if (!/^\d{6}$/.test(k)) k = "";
+  if (!/^[0-9a-f]{40}$/.test(t)) t = "";
+  var sorgu = "davet?k=" + k + (t ? "&t=" + t : "");
+  if (k !== "") magaza += "&referrer=davet-" + k + (t ? "-" + t : "");
+  var oyun = "politiclimb://" + sorgu;
+  // Android: Chrome intent linki; uygulama yoksa tarayici Play Store'a duser
+  var intent = "intent://" + sorgu + "#Intent;scheme=politiclimb;package=" + PAKET +
+    ";S.browser_fallback_url=" + encodeURIComponent(magaza) + ";end";
+  var android = /Android/i.test(navigator.userAgent);
+  var hedef = k === "" ? magaza : (android ? intent : oyun);
+  ["tr", "en"].forEach(function (d) {
+    document.getElementById("kod-" + d).textContent = k || "——————";
+    document.getElementById("ac-" + d).href = hedef;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("a.magaza"), function (a) { a.href = magaza; });
+  if (k !== "" && android) location.href = intent;
+})();
+</script>
+</body>
+</html>
